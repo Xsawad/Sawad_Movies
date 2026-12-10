@@ -1,0 +1,34 @@
+{
+ "results": [
+  {
+   "id": 801,
+   "title": "House on Haunted Hill",
+   "name": null,
+   "release_date": "1959-06-14",
+   "first_air_date": null,
+   "vote_average": 7.2,
+   "vote_count": 3201,
+   "overview": "رعب كلاسيكي في منزل لا ينام.",
+   "genre_ids": [
+    27
+   ],
+   "poster_path": "https://archive.org/services/img/house_on_haunted_hill_ipod",
+   "backdrop_path": "https://archive.org/services/img/house_on_haunted_hill_ipod"
+  },
+  {
+   "id": 802,
+   "title": "Carnival of Souls",
+   "name": null,
+   "release_date": "1962-06-14",
+   "first_air_date": null,
+   "vote_average": 7.0,
+   "vote_count": 3202,
+   "overview": "أشباح وأوهام في فيلم رعب مستقل مؤثر.",
+   "genre_ids": [
+    27
+   ],
+   "poster_path": "https://archive.org/services/img/carnival_of_souls",
+   "backdrop_path": "https://archive.org/services/img/carnival_of_souls"
+  }
+ ]
+}
