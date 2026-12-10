@@ -35,7 +35,7 @@ const cache = new Cache({ dir: path.join(ROOT, 'data', 'cache'), maxEntries: 600
 const router = new Router();
 const ctx = { router, store, cache, version: VERSION, root: ROOT, web: WEB };
 
-['health', 'catalog', 'browse', 'featured', 'anime', 'sections', 'docs', 'diagnose', 'user', 'social', 'party', 'admin'].forEach(m => require('./routes/' + m)(ctx));
+['health', 'catalog', 'browse', 'featured', 'anime', 'sections', 'docs', 'diagnose', 'user', 'social', 'party', 'admin', 'arabic'].forEach(m => require('./routes/' + m)(ctx));
 
 const limit = httpLib.rateLimit({ windowMs: 60_000, max: Number(process.env.RATE_MAX || 240) });
 
@@ -53,7 +53,9 @@ const server = http.createServer(async (req, res) => {
     if (pathname.startsWith('/api/stream/')) return streamHandler(req, res);
 
     if (pathname.startsWith('/api/')) {
-      if (!limit(req, res)) return;
+      // بروكسي الفيديو مثل البث: مقاطع HLS كثيرة ولا يصح حدّها مثل الـAPI
+      const videoPath = pathname.startsWith('/api/ar/proxy');
+      if (!videoPath && !limit(req, res)) return;
       const hit = router.match(req.method, pathname);
       if (!hit) return httpLib.fail(res, 404, 'مسار غير موجود');
       req.params = hit.params;
