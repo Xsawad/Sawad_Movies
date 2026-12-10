@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>فحص مفتاح TMDB — Sawad Movies</title>
+<style>
+:root{--bg:#0a0b10;--card:#12141c;--line:#232838;--txt:#e9edf5;--dim:#8d96a8;--gold:#f3c14b;--ok:#2fbf71;--bad:#e5484d}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font-family:"Segoe UI",Tahoma,Arial,sans-serif;padding:24px 16px 60px;line-height:1.7}
+.wrap{max-width:820px;margin:0 auto}
+h1{font-size:22px;margin-bottom:4px}
+.sub{color:var(--dim);font-size:13px;margin-bottom:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+label{display:block;font-size:12.5px;color:var(--dim);margin-bottom:6px}
+input{width:100%;background:#0c0e14;border:1px solid var(--line);border-radius:10px;padding:12px;color:var(--txt);font-family:ui-monospace,monospace;font-size:13px;direction:ltr}
+input:focus{outline:none;border-color:var(--gold)}
+.row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+button{background:linear-gradient(180deg,#ffd97a,var(--gold));color:#1a1405;border:0;border-radius:10px;padding:11px 18px;font-weight:800;font-size:13.5px;cursor:pointer;font-family:inherit}
+button.ghost{background:transparent;border:1px solid var(--line);color:var(--txt);font-weight:600}
+button:disabled{opacity:.5;cursor:default}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{padding:9px 8px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}
+th{color:var(--dim);font-weight:600;font-size:12px}
+td.n{color:var(--dim);font-size:12px;white-space:nowrap;direction:ltr;text-align:left}
+.ok{color:var(--ok);font-weight:800}.bad{color:var(--bad);font-weight:800}
+.sum{margin-top:14px;padding:14px;border-radius:12px;font-weight:800;font-size:15px;display:none}
+.sum.good{display:block;background:rgba(47,191,113,.12);border:1px solid rgba(47,191,113,.4)}
+.sum.err{display:block;background:rgba(229,72,77,.12);border:1px solid rgba(229,72,77,.4)}
+pre{background:#0c0e14;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:12px;overflow:auto;direction:ltr;text-align:left;max-height:220px}
+.note{color:var(--dim);font-size:12px;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>فحص مفتاح TMDB</h1>
+  <div class="sub">ألصق مفتاحك هنا لفحص الاتصال بست نقاط نهاية يستخدمها المشروع. المفتاح لا يُرسل إلى أي مكان غير <b>api.themoviedb.org</b> ولا يُحفظ في أي سيرفر.</div>
+
+  <div class="card">
+    <label>رمز الوصول (v4 يبدأ بـ eyJ) أو مفتاح API (v3 — 32 حرفًا)</label>
+    <input id="key" placeholder="eyJhbGciOi... أو 309c3160..." autocomplete="off" spellcheck="false">
+    <div class="row">
+      <button id="run">افحص الآن</button>
+      <button class="ghost" id="clear">مسح</button>
+      <button class="ghost" id="remember">تذكّر على هذا الجهاز</button>
+    </div>
+    <div class="note">إذا منع المتصفح الطلب (CORS)، استخدم الطرفية: <code>npm run doctor</code></div>
+  </div>
+
+  <div class="card">
+    <table>
+      <thead><tr><th>الفحص</th><th>النتيجة</th><th>تفصيل</th><th>الزمن</th></tr></thead>
+      <tbody id="rows"><tr><td colspan="4" style="color:#8d96a8">لم يبدأ الفحص بعد…</td></tr></tbody>
+    </table>
+    <div class="sum" id="sum"></div>
+  </div>
+
+  <div class="card">
+    <label>تفاصيل آخر استجابة (للتشخيص)</label>
+    <pre id="log">—</pre>
+  </div>
+</div>
+
+<script>
+const BASE = "https://api.themoviedb.org/3";
+const $ = s => document.querySelector(s);
+const rowsEl = $("#rows"), sumEl = $("#sum"), logEl = $("#log");
+
+const CHECKS = [
+  { name: "الإعدادات العامة", path: "/configuration", note: () => "الاتصال والمصادقة" },
+  { name: "الأكثر رواجًا (أفلام)", path: "/trending/movie/week?language=ar", note: r => (r.results || []).length + " عملًا" },
+  { name: "أفلام عربية حديثة", path: "/discover/movie?language=ar&with_original_language=ar&sort_by=popularity.desc&vote_count.gte=10", note: r => (r.results || []).length + " عملًا" },
+  { name: "تفاصيل + إعلان + منصات", path: "/movie/550?language=ar&append_to_response=videos,credits,watch/providers", note: r => {
+      const tr = ((r.videos && r.videos.results) || []).filter(v => v.site === "YouTube" && /trailer/i.test(v.type))[0];
+      const pv = r["watch/providers"] && r["watch/providers"].results;
+      const regions = pv ? Object.keys(pv).slice(0, 3).join("/") : "-";
+      return `${r.title || "-"} · إعلان: ${tr ? "✓" : "✗"} · منصات: ${regions}`;
+    } },
+  { name: "مسلسل + مواسم", path: "/tv/1399?language=ar&append_to_response=credits", note: r => `${r.name || "-"} · مواسم: ${r.number_of_seasons || 0}` },
+  { name: "بحث موحّد", path: "/search/multi?language=ar&query=matrix", note: r => (r.results || []).length + " نتيجة" },
+];
+
+function keyKind(k) {
+  if (/^eyJ[\w-]+\.[\w-]+\.[\w-]+$/.test(k)) return "token";
+  if (/^[a-f0-9]{32}$/i.test(k)) return "key";
+  return "unknown";
+}
+
+async function call(path, key) {
+  const kind = keyKind(key);
+  const url = kind === "token" ? BASE + path : BASE + path + (path.includes("?") ? "&" : "?") + "api_key=" + encodeURIComponent(key);
+  const headers = kind === "token" ? { Authorization: "Bearer " + key } : {};
+  const t0 = performance.now();
+  const res = await fetch(url, { headers });
+  const ms = Math.round(performance.now() - t0);
+  let body = null;
+  try { body = await res.json(); } catch {}
+  return { status: res.status, ms, body };
+}
+
+function row(name, state, detail, ms) {
+  const tr = document.createElement("tr");
+  const cls = state === "ok" ? "ok" : state === "bad" ? "bad" : "";
+  const icon = state === "ok" ? "✓ نجح" : state === "bad" ? "✗ فشل" : "… ";
+  tr.innerHTML = `<td>${name}</td><td class="${cls}">${icon}</td><td>${detail || ""}</td><td class="n">${ms ? ms + " ms" : ""}</td>`;
+  rowsEl.appendChild(tr);
+}
+
+async function run() {
+  const key = $("#key").value.trim();
+  rowsEl.innerHTML = ""; sumEl.className = "sum"; sumEl.textContent = ""; logEl.textContent = "—";
+  if (!key) { sumEl.className = "sum err"; sumEl.textContent = "ألصق المفتاح أولًا."; return; }
+  const kind = keyKind(key);
+  if (kind === "unknown") { sumEl.className = "sum err"; sumEl.textContent = "الصيغة غير معروفة — المتوقع توكن يبدأ بـ eyJ أو 32 حرفًا hex."; return; }
+
+  $("#run").disabled = true;
+  let pass = 0, authFail = false, netFail = false;
+
+  for (const c of CHECKS) {
+    try {
+      const r = await call(c.path, key);
+      if (r.status === 200) {
+        pass++;
+        row(c.name, "ok", c.note(r.body || {}), r.ms);
+      } else {
+        if (r.status === 401 || r.status === 403) authFail = true;
+        row(c.name, "bad", "HTTP " + r.status + " — " + ((r.body && r.body.status_message) || "مرفوض"), r.ms);
+        logEl.textContent = JSON.stringify(r.body, null, 2).slice(0, 1200);
+      }
+    } catch (e) {
+      netFail = true;
+      row(c.name, "bad", "خطأ شبكة/CORS: " + e.message);
+    }
+  }
+
+  $("#run").disabled = false;
+  const total = CHECKS.length;
+  if (pass === total) {
+    sumEl.className = "sum good";
+    sumEl.textContent = `TMDB OK — ${pass}/${total} · المفتاح صالح وكل نقاط النهاية تعمل (${kind === "token" ? "v4 Bearer" : "v3 api_key"}).`;
+  } else if (authFail) {
+    sumEl.className = "sum err";
+    sumEl.textContent = `المفتاح مرفوض — ${pass}/${total}. أعد نسخه من TMDB → Settings → API، أو أنشئ مفتاحًا جديدًا.`;
+  } else if (netFail) {
+    sumEl.className = "sum err";
+    sumEl.textContent = `تعذّر الوصول إلى TMDB — ${pass}/${total}. الشبكة أو CORS عندك، والمفتاح غير متهم. جرّب: npm run doctor`;
+  } else {
+    sumEl.className = "sum err";
+    sumEl.textContent = `نجح ${pass}/${total} — بعض نقاط النهاية فشلت. راجع التفاصيل أدناه.`;
+  }
+}
+
+$("#run").addEventListener("click", run);
+$("#clear").addEventListener("click", () => { $("#key").value = ""; localStorage.removeItem("tmdb_key"); rowsEl.innerHTML = ""; sumEl.className = "sum"; logEl.textContent = "—"; });
+$("#remember").addEventListener("click", () => {
+  const k = $("#key").value.trim();
+  if (!k) return;
+  localStorage.setItem("tmdb_key", k);
+  sumEl.className = "sum good"; sumEl.textContent = "تم الحفظ على هذا المتصفح فقط (localStorage).";
+});
+$("#key").value = localStorage.getItem("tmdb_key") || "";
+$("#key").addEventListener("keydown", e => { if (e.key === "Enter") run(); });
+</script>
+</body>
+</html>
