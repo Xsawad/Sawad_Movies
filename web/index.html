@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#08080b">
+<meta name="description" content="Sawad Movies — منصة أفلام ومسلسلات عربية تعمل بمصادر مفتوحة. تطوير Hasan Ali Al-Rakabi.">
+<title>Sawad Movies — أفلام ومسلسلات</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icons/icon.svg">
+<link rel="stylesheet" href="/assets/app.css">
+</head>
+<body>
+
+<header>
+  <div class="hrow">
+    <div class="logo"><span class="mark">SM</span><div>Sawad Movies<small>أفلام ومسلسلات</small></div></div>
+    <nav class="desktop-nav" id="deskNav">
+      <button data-go="home" class="on">الرئيسية</button>
+      <button data-go="search">البحث</button>
+      <button data-go="library">مكتبتي</button>
+      <button data-go="sections">الأقسام</button>
+      <button data-go="settings">الإعدادات</button>
+    </nav>
+    <div class="searchbox">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#9aa1b1" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="ابحث…" autocomplete="off">
+    </div>
+    <button class="iconbtn" id="themeBtn" title="تبديل المظهر">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5 5l1.4 1.4M17.6 17.6L19 19M19 5l-1.4 1.4M6.4 17.6L5 19"/></svg>
+    </button>
+    <button class="iconbtn" id="accountBtn" title="الحساب">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c1.4-3.6 4.2-5.2 7.5-5.2s6.1 1.6 7.5 5.2"/></svg>
+    </button>
+  </div>
+</header>
+
+<main>
+  <section id="view-home">
+    <div class="hero" id="hero">
+      <div class="slides" id="heroSlides">
+        <div class="slide on">
+          <div class="backdrop" style="background:radial-gradient(120% 90% at 78% 18%,rgba(245,185,46,.28),transparent 58%),linear-gradient(160deg,#1b1a14,#0b0c0f 62%,#050607)"></div>
+          <div class="veil"></div>
+          <div class="inner">
+            <span class="tagline">مصادر مجانية · بدون مفاتيح</span>
+            <h1>Sawad Movies</h1>
+            <div class="meta"><span>جارٍ التحميل…</span></div>
+            <p>منصة بث كاملة: كتالوج حقيقي من أرشيف الإنترنت، بحث موحّد، مشغّل فيديو، وحسابات تُزامن مكتبتك.</p>
+          </div>
+        </div>
+      </div>
+      <button class="harrow prev" id="heroPrev" aria-label="السابق">‹</button>
+      <button class="harrow next" id="heroNext" aria-label="التالي">›</button>
+      <div class="dots" id="heroDots"></div>
+    </div>
+    <div id="rows"></div>
+  </section>
+
+  <section id="view-search" class="hide">
+    <div class="secthead"><h1>البحث الذكي</h1><p>بحث فوري في أرشيف الإنترنت وTVMaze معًا</p></div>
+    <div class="chips" id="chips"></div>
+    <div class="grid" id="results"></div>
+    <div class="empty hide" id="noRes"><b>لا نتائج</b>جرّب كلمة أخرى بالإنجليزية</div>
+  </section>
+
+  <section id="view-library" class="hide">
+    <div class="secthead" style="display:flex;justify-content:space-between;align-items:flex-end">
+      <div><h1>مكتبتي</h1><p>المفضلة، المشاهدة لاحقًا، وما لم تكمل مشاهدته</p></div>
+      <button class="chip" id="openHistory" style="padding:7px 12px">السجل ›</button>
+    </div>
+    <div id="libRows"></div>
+  </section>
+
+  <section id="view-sections" class="hide">
+    <div class="secthead"><h1>الأقسام</h1><p>اختر النوع ثم التصنيف</p></div>
+    <div class="chips" id="typeChips"></div>
+    <div class="genregrid" id="genreGrid"></div>
+    <div class="grid" id="sectionGrid" style="margin-top:10px"></div>
+    <div class="pager" id="sectionPager"></div>
+  </section>
+
+  <section id="view-history" class="hide">
+    <div class="secthead" style="display:flex;justify-content:space-between;align-items:flex-end">
+      <div><h1>سجل المشاهدة</h1><p>يكمل من نفس الثانية اللي وقفت بيها</p></div>
+      <button class="chip" id="clearHistory" style="padding:7px 12px">مسح السجل</button>
+    </div>
+    <div id="histList" style="padding:6px 16px 20px"></div>
+  </section>
+
+  <section id="view-sources" class="hide">
+    <div class="secthead"><h1>المصادر</h1><p>كل مصدر مجاني بالكامل — اضغط للتحقق من الاتصال</p></div>
+    <div class="cardbox" id="srcList"></div>
+    <div class="hintline">البيانات من <b>Internet Archive</b> و<b>TVMaze</b> وفق شروط استخدام كل منهما.</div>
+  </section>
+
+  <section id="view-browse" class="hide">
+    <div class="secthead" style="display:flex;align-items:center;gap:10px">
+      <button class="iconbtn" id="browseBack" title="رجوع">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+      </button>
+      <div><h1 id="browseTitle" style="margin:0">تصفّح</h1><p id="browseMeta">—</p></div>
+    </div>
+    <div class="toolbar" id="sortBar"></div>
+    <div class="grid" id="browseGrid"></div>
+    <div class="pager" id="pager"></div>
+  </section>
+
+  <section id="view-detail" class="hide"><div id="detail"></div></section>
+
+  <section id="view-settings" class="hide">
+    <div class="secthead"><h1>الإعدادات</h1><p>الحساب، التشغيل، والبيانات المحلية</p></div>
+    <div class="cardbox">
+      <div class="setrow"><div class="t"><b>التشغيل التلقائي للحلقة التالية</b><span>ينتقل تلقائيًا عند نهاية الحلقة</span></div>
+        <div class="switch on" id="swAuto"><i></i></div></div>
+      <div class="setrow"><div class="t"><b>الجودة الافتراضية</b><span>تُطبَّق عند بدء التشغيل</span></div>
+        <div class="rowbtns" id="defQ"></div></div>
+      <div class="setrow"><div class="t"><b>البث عبر السيرفر</b><span>يمرّر الفيديو من خلال هذه المنصة بدل الأرشيف مباشرة</span></div>
+        <div class="switch on" id="swProxy"><i></i></div></div>
+      <div class="setrow"><div class="t"><b>مصادر البيانات</b><span>الشفافية والتراخيص</span></div>
+        <button class="btn ghost" style="padding:9px 14px;font-size:12.5px" id="openSources">عرض</button></div>
+      <div class="setrow"><div class="t"><b>لوحة الإدارة</b><span>إحصاءات، مستخدمون، كاش، فحص مصادر</span></div>
+        <a class="btn ghost" href="/admin.html" style="padding:9px 14px;font-size:12.5px">فتح</a></div>
+      <div class="setrow"><div class="t"><b>مسح البيانات المحلية</b><span>المفضلة والتقدم والكاش على هذا الجهاز</span></div>
+        <button class="btn ghost" style="padding:9px 14px;font-size:12.5px" id="clearData">مسح</button></div>
+    </div>
+    <div class="cardbox">
+      <div class="setrow"><div class="t"><b>المطوّر</b><span><bdi>Hasan Ali Al-Rakabi</bdi></span></div>
+        <span class="pill gold">Sawad</span></div>
+      <div class="setrow"><div class="t"><b>إنستغرام</b><span dir="ltr">@qgq.t</span></div>
+        <a class="btn ghost" href="https://instagram.com/qgq.t" target="_blank" rel="noopener"
+           style="padding:9px 14px;font-size:12.5px">فتح الحساب</a></div>
+      <div class="setrow"><div class="t"><b>تلجرام</b><span dir="ltr">@B_Q_5</span></div>
+        <a class="btn ghost" href="https://t.me/B_Q_5" target="_blank" rel="noopener"
+           style="padding:9px 14px;font-size:12.5px">فتح الحساب</a></div>
+    </div>
+    <footer>
+      <div><b>Sawad Movies</b> — أفلام ومسلسلات</div>
+      <div>تطوير <b>Hasan Ali Al-Rakabi</b> · <span style="color:var(--gold)">Sawad</span></div>
+      <div style="display:flex;gap:10px;justify-content:center;margin:8px 0">
+        <a href="https://instagram.com/qgq.t" target="_blank" rel="noopener">إنستغرام <span dir="ltr">@qgq.t</span></a>
+        <span>·</span>
+        <a href="https://t.me/B_Q_5" target="_blank" rel="noopener">تلجرام <span dir="ltr">@B_Q_5</span></a>
+      </div>
+      <div>المحتوى من <b>Internet Archive</b> (ملكية عامة) وبيانات المسلسلات من <b>TVMaze</b>.</div>
+      <div style="margin-top:6px">الإصدار <b id="stamp2">—</b></div>
+    </footer>
+  </section>
+</main>
+
+<nav class="tabs" id="tabs">
+  <button data-go="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V21h13V9.5"/></svg>الرئيسية</button>
+  <button data-go="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>البحث</button>
+  <button data-go="library"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>مكتبتي</button>
+  <button data-go="sections"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7.5" height="7.5" rx="1.6"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.6"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.6"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.6"/></svg>الأقسام</button>
+  <button data-go="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2 2 2 0 1 1-4 0 1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15a2 2 0 1 1 0-4 1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 4.1a2 2 0 1 1 4 0 1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 21 11a2 2 0 1 1 0 4z"/></svg>الإعدادات</button>
+</nav>
+
+<div id="toast"></div>
+<div id="player" class="hide"></div>
+
+<div id="authModal" class="modal hide">
+  <div class="sheet">
+    <button class="x" id="authClose">✕</button>
+    <h2 id="authTitle">الحساب</h2>
+    <p id="authHint">سجّل الدخول لتُزامن مفضلتك وتقدّم مشاهدتك بين الأجهزة.</p>
+    <input class="inp" id="authEmail" type="email" placeholder="البريد الإلكتروني" autocomplete="username">
+    <input class="inp" id="authPass" type="password" placeholder="كلمة المرور (6 أحرف على الأقل)" autocomplete="current-password">
+    <div class="rowbtns" style="margin-top:12px">
+      <button class="btn primary" id="authLogin" style="flex:1">دخول</button>
+      <button class="btn ghost" id="authRegister" style="flex:1">حساب جديد</button>
+    </div>
+    <button class="btn ghost hide" id="authLogout" style="width:100%;margin-top:10px">تسجيل الخروج</button>
+    <div class="hintline" id="authState"></div>
+  </div>
+</div>
+
+<script src="/assets/app.js?v=10.4"></script>
+</body>
+</html>
