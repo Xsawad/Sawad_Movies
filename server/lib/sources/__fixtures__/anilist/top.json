@@ -1,0 +1,62 @@
+{
+ "data": {
+  "Page": {
+   "media": [
+    {
+     "id": 6,
+     "title": {
+      "romaji": "Hagane no Renkinjutsushi",
+      "english": "Fullmetal Alchemist: Brotherhood",
+      "native": "Hagane no Renkinjutsushi"
+     },
+     "coverImage": {
+      "large": "https://archive.org/services/img/house_on_haunted_hill_ipod",
+      "extraLarge": "https://archive.org/services/img/house_on_haunted_hill_ipod"
+     },
+     "bannerImage": "https://archive.org/services/img/house_on_haunted_hill_ipod",
+     "averageScore": 91,
+     "popularity": 89994,
+     "startDate": {
+      "year": 2009
+     },
+     "episodes": 64,
+     "duration": 24,
+     "genres": [
+      "Adventure",
+      "Drama"
+     ],
+     "description": "أخوان يبحثان عن حجر الفيلسوف.",
+     "format": "TV",
+     "status": "FINISHED"
+    },
+    {
+     "id": 7,
+     "title": {
+      "romaji": "Steins;Gate",
+      "english": "Steins;Gate",
+      "native": "Steins;Gate"
+     },
+     "coverImage": {
+      "large": "https://archive.org/services/img/carnival_of_souls",
+      "extraLarge": "https://archive.org/services/img/carnival_of_souls"
+     },
+     "bannerImage": "https://archive.org/services/img/carnival_of_souls",
+     "averageScore": 89,
+     "popularity": 89993,
+     "startDate": {
+      "year": 2011
+     },
+     "episodes": 24,
+     "duration": 24,
+     "genres": [
+      "Sci-Fi",
+      "Thriller"
+     ],
+     "description": "عالم يكتشف طريقة لإرسال رسائل للماضي.",
+     "format": "TV",
+     "status": "FINISHED"
+    }
+   ]
+  }
+ }
+}
