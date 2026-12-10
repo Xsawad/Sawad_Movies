@@ -22,6 +22,14 @@ const ENDPOINTS = [
   ['POST', '/api/admin/users/:id/delete', 'حذف مستخدم (x-admin-token)'],
   ['POST', '/api/admin/cache/clear', 'تفريغ الكاش (x-admin-token)'],
   ['GET', '/api/admin/ingest?q=', 'فحص مجموعة قبل إضافتها (x-admin-token)'],
+  ['GET', '/api/ar/sources', 'المصادر العربية الستة وأنواعها'],
+  ['GET', '/api/ar/search?q=&kinds=', 'بحث موحّد في كل المصادر العربية'],
+  ['GET', '/api/ar/cats?src=&kind=', 'تصنيفات مصدر عربي'],
+  ['GET', '/api/ar/list?src=&kind=&cat=&page=&q=', 'قائمة أعمال مصدر عربي'],
+  ['GET', '/api/ar/resolve?id=ar:<src>:<id>&kind=', 'روابط تشغيل عنصر'],
+  ['GET', '/api/ar/health', 'فحص اتصال المصادر العربية'],
+  ['GET', '/api/ar/proxy?url=&ref=', 'بروكسي فيديو/HLS (يدعم Range وإعادة كتابة m3u8)'],
+  ['GET', '/api/ar/img?u=', 'بروكسي بوسترات المصادر العربية'],
 ];
 
 module.exports = (ctx) => {
