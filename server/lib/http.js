@@ -29,6 +29,8 @@ function securityHeaders(req, res) {
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob:",
     "media-src 'self' blob: data:",
+    // مشغّلات المصادر العربية مضمّنة من نطاقاتها — الإطارات فقط، بلا سكربتات خارجية
+    "frame-src 'self' https:",
     "connect-src 'self'",
     "font-src 'self' data:",
     "frame-ancestors 'self'",
