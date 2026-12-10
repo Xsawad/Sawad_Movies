@@ -1,0 +1,21 @@
+# /etc/systemd/system/sawad.service
+# sudo systemctl daemon-reload && sudo systemctl enable --now sawad
+[Unit]
+Description=Sawad Movies
+After=network.target
+
+[Service]
+Type=simple
+User=sawad
+WorkingDirectory=/opt/sawad
+ExecStart=/usr/bin/node server/index.js
+Restart=always
+RestartSec=3
+Environment=NODE_ENV=production
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ReadWritePaths=/opt/sawad/data
+
+[Install]
+WantedBy=multi-user.target
