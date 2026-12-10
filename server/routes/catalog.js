@@ -4,6 +4,7 @@ const archive = require('../lib/sources/archive');
 const { proxyFetch } = require('../lib/fetchjson');
 const tvmaze = require('../lib/sources/tvmaze');
 const tmdb = require('../lib/sources/tmdb');
+const arSources = require('../lib/sources/ar');
 
 const HOME_ROWS = [
   { key: 'curated', note: 'مُتحقَّق ✓', rows: 0 },
@@ -166,6 +167,10 @@ module.exports = (ctx) => {
           desc: 'بيانات المسلسلات والحلقات وتواريخ البث.' },
         { id: 'tmdb', name: 'TMDB', free: true, key: true, playable: false,
           desc: 'كتالوج حديث: أفلام ومسلسلات، تقييمات، إعلانات، وروابط منصات المشاهدة الرسمية.' },
+        // المصادر العربية الستة (نسخة Node من unified.py)
+        ...arSources.publicList().map(s => ({
+          id: s.id, name: s.name, short: s.short, free: true, key: false, playable: true, ar: true, desc: s.desc,
+        })),
       ],
     });
   });
