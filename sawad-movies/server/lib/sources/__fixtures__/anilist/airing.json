@@ -1,0 +1,35 @@
+{
+ "data": {
+  "Page": {
+   "media": [
+    {
+     "id": 8,
+     "title": {
+      "romaji": "Ore dake Level Up na Ken",
+      "english": "Solo Leveling",
+      "native": "Ore dake Level Up na Ken"
+     },
+     "coverImage": {
+      "large": "https://archive.org/services/img/his_girl_friday",
+      "extraLarge": "https://archive.org/services/img/his_girl_friday"
+     },
+     "bannerImage": "https://archive.org/services/img/his_girl_friday",
+     "averageScore": 80,
+     "popularity": 89992,
+     "startDate": {
+      "year": 2024
+     },
+     "episodes": 12,
+     "duration": 24,
+     "genres": [
+      "Action",
+      "Fantasy"
+     ],
+     "description": "صياد ضعيف يحصل على نظام يجعله أقوى.",
+     "format": "TV",
+     "status": "FINISHED"
+    }
+   ]
+  }
+ }
+}
