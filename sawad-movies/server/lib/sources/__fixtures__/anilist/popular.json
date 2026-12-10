@@ -1,0 +1,60 @@
+{
+ "data": {
+  "Page": {
+   "media": [
+    {
+     "id": 4,
+     "title": {
+      "romaji": "One Piece",
+      "english": "One Piece",
+      "native": "One Piece"
+     },
+     "coverImage": {
+      "large": "https://archive.org/services/img/the_stranger_1946",
+      "extraLarge": "https://archive.org/services/img/the_stranger_1946"
+     },
+     "bannerImage": "https://archive.org/services/img/the_stranger_1946",
+     "averageScore": 87,
+     "popularity": 89996,
+     "startDate": {
+      "year": 1999
+     },
+     "episodes": 1100,
+     "duration": 24,
+     "genres": [
+      "Adventure"
+     ],
+     "description": "قرصان يبحث عن الكنز الأعظم.",
+     "format": "TV",
+     "status": "FINISHED"
+    },
+    {
+     "id": 5,
+     "title": {
+      "romaji": "Naruto",
+      "english": "Naruto",
+      "native": "Naruto"
+     },
+     "coverImage": {
+      "large": "https://archive.org/services/img/popeye_patriotic_popeye",
+      "extraLarge": "https://archive.org/services/img/popeye_patriotic_popeye"
+     },
+     "bannerImage": "https://archive.org/services/img/popeye_patriotic_popeye",
+     "averageScore": 79,
+     "popularity": 89995,
+     "startDate": {
+      "year": 2002
+     },
+     "episodes": 220,
+     "duration": 24,
+     "genres": [
+      "Action"
+     ],
+     "description": "نينجا شاب يحلم بأن يصبح الزعيم.",
+     "format": "TV",
+     "status": "FINISHED"
+    }
+   ]
+  }
+ }
+}
