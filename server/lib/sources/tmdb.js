@@ -314,9 +314,9 @@ async function similar(type, id, cache) {
 }
 
 /** أفلام/مسلسلات حسب التصنيف (رقم TMDB). */
-async function discover(kind, genreId, page, cache) {
+async function discover(kind, genreId, page, cache, extra = {}) {
   const path = kind === 'tv' ? '/discover/tv' : '/discover/movie';
-  const params = { page: String(page || 1), sort_by: 'popularity.desc' };
+  const params = { page: String(page || 1), sort_by: 'popularity.desc', ...extra };
   if (genreId) params.with_genres = String(genreId);
   const data = await get(path, params, cache);
   return (data.results || []).filter(r => r.poster_path || r.backdrop_path).map(r => normalize(r, kind));
