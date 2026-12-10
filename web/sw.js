@@ -1,5 +1,5 @@
 /* عامل خدمة بسيط: تخزين هيكل التطبيق للعمل بلا إنترنت */
-const CACHE = 'cinema-v8';
+const CACHE = 'cinema-v9';
 const SHELL = ['/', '/index.html', '/assets/app.css', '/assets/app.js', '/icons/icon.svg', '/manifest.webmanifest'];
 
 self.addEventListener('install', e => {
