@@ -2,7 +2,8 @@
  * يعمل بوضعين: api (سيرفر المنصة) أو direct (مصادر مباشرة) كاحتياطي.
  */
 "use strict";
-const VERSION = "10.4";
+const VERSION = "11.1";
+const BUILD = "2026-12-10 · build 3";
 const $ = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
 const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
@@ -34,8 +35,20 @@ const S = {
 };
 const saveLocal = () => { LS.set("fav", S.fav); LS.set("later", S.later); LS.set("prog", S.prog); };
 const REG = new Map();
-const reg = it => { if (it && it.id) REG.set(it.id, it); return it; };
-const item = id => REG.get(id) || S.fav.find(x => x.id === id) || S.later.find(x => x.id === id) || null;
+const REGX = LS.get("reg", {});          // لقطة محفوظة لعناصر المصادر العربية (تبقى بعد إعادة التحميل)
+const reg = it => {
+  if (it && it.id) {
+    REG.set(it.id, it);
+    if (String(it.id).startsWith("ar:")) {
+      REGX[it.id] = it;
+      const keys = Object.keys(REGX);
+      if (keys.length > 300) delete REGX[keys[0]];
+      LS.set("reg", REGX);
+    }
+  }
+  return it;
+};
+const item = id => REG.get(id) || REGX[id] || S.fav.find(x => x.id === id) || S.later.find(x => x.id === id) || null;
 
 /* ---------------- api client ---------------- */
 async function apiGet(path, { timeout = 20000 } = {}) {
@@ -462,7 +475,8 @@ async function renderHome() {
     <div>الكتالوج من <b>Internet Archive</b> · بيانات المسلسلات من <b>TVMaze</b></div>
     <div>الوضع: <b>${S.mode === "api" ? "سيرفر المنصة" : S.mode === "direct" ? "مصادر مباشرة" : "محلي"}</b> · الإصدار <b>${VERSION}</b></div>`;
   box.appendChild(f);
-  const st = $("#stamp2"); if (st) st.textContent = VERSION;
+  const st = $("#stamp2"); if (st) st.textContent = VERSION + " · " + BUILD;
+  const vp = $("#vpill"); if (vp) vp.textContent = "v" + VERSION;
 }
 
 /* ---------------- browse ---------------- */
@@ -714,6 +728,16 @@ async function checkAllViaHealth() {
       d.className = "dot " + (v.ok ? "on" : "off");
       t.textContent = v.ok ? `متصل · ${v.ms} مللي ثانية` : "غير متاح";
     });
+    // المصادر العربية لها فحص مستقل (قد يستغرق ثوانٍ)
+    try {
+      const a = await apiGet("/api/ar/health", { timeout: 25000 });
+      Object.entries(a.sources || {}).forEach(([k, v]) => {
+        const d = $("#d_" + k), t = $("#t_" + k);
+        if (!d) return;
+        d.className = "dot " + (v.ok ? "on" : "off");
+        t.textContent = v.ok ? `متصل · ${v.ms} مللي ثانية` : "غير متاح" + (v.error ? ": " + v.error : "");
+      });
+    } catch {}
   } catch { toast("تعذّر الوصول للسيرفر"); }
 }
 async function checkSource(id) {
@@ -738,6 +762,8 @@ let current = null;
 async function openDetail(id) {
   const it = item(id);
   if (!it) return;
+  // عناصر المصادر العربية تُشغَّل بمشغّلها الخاص بدل صفحة التفاصيل
+  if (String(id).startsWith("ar:")) return openArPlay(it);
   current = it; go("detail");
   renderDetailShell(it);
   fillSocial(it);
@@ -1394,8 +1420,463 @@ $("#authLogout").addEventListener("click", () => {
   $("#accountBtn").classList.remove("on"); closeAuth(); toast("تم تسجيل الخروج");
 });
 
+/* ================= المصادر العربية v2 (بحث موحّد + مشغّل متقدم) ================= */
+const AR = {
+  src: LS.get("arSrc", "cimawbas"),
+  kind: LS.get("arKind", "movie"),
+  cat: "",
+  page: 1,
+  q: "",
+  all: LS.get("arAll", true),
+  srcs: [],
+  loading: false,
+  hls: null,
+  cur: null,
+  io: null,
+  ctlTimer: null,
+};
+
+const ICON = {
+  play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>',
+  pause: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>',
+  back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 7 6 12l5 5"/><path d="M18 7v10"/></svg>',
+  fwd: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m13 7 5 5-5 5"/><path d="M6 7v10"/></svg>',
+  vol: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9.5a4 4 0 0 1 0 5"/></svg>',
+  mute: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="m17 9 4 6M21 9l-4 6"/></svg>',
+  pip: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><rect x="12" y="12" width="6" height="4.5" rx="1"/></svg>',
+  full: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 15v5h-5M20 9V4h-5M4 15v5h5"/></svg>',
+};
+
+async function arSources() {
+  if (AR.srcs.length) return AR.srcs;
+  try {
+    const j = await apiGet("/api/ar/sources", { timeout: 12000 });
+    AR.srcs = j.sources || [];
+  } catch { AR.srcs = []; }
+  return AR.srcs;
+}
+
+const arChip = (box, label, active, onPick, title) => {
+  const b = el("button", "chip" + (active ? " on" : ""), label);
+  if (title) b.title = title;
+  b.addEventListener("click", onPick);
+  box.appendChild(b);
+  return b;
+};
+
+function renderArabic() {
+  const srcBox = $("#arSrcChips");
+  if (!srcBox) return;
+  arSources().then(list => {
+    if (!list.length) {
+      srcBox.innerHTML = `<div class="errbox">تعذّر تحميل قائمة المصادر — تأكد أن السيرفر يعمل.</div>`;
+      return;
+    }
+    if (!list.some(s => s.id === AR.src)) AR.src = list[0].id;
+    const cur = list.find(s => s.id === AR.src) || list[0];
+    if (!cur.kinds.includes(AR.kind)) AR.kind = cur.kinds[0] || "movie";
+
+    srcBox.innerHTML = "";
+    list.forEach(s => arChip(srcBox, s.name, !AR.all && s.id === cur.id, () => {
+      AR.src = s.id;
+      AR.kind = s.kinds[0] || "movie";
+      AR.cat = "";
+      AR.page = 1;
+      AR.all = false;
+      LS.set("arSrc", AR.src);
+      LS.set("arAll", false);
+      renderArabic();
+    }, s.desc));
+
+    const kindBox = $("#arKindChips");
+    kindBox.innerHTML = "";
+    const KIND_AR = { movie: "أفلام", series: "مسلسلات", live: "قنوات مباشرة" };
+    const kinds = AR.all ? ["movie", "series", "live"] : cur.kinds;
+    kinds.forEach(k => arChip(kindBox, KIND_AR[k] || k, k === AR.kind, () => {
+      AR.kind = k;
+      AR.cat = "";
+      AR.page = 1;
+      LS.set("arKind", k);
+      renderArabic();
+    }));
+
+    const allBtn = $("#arAllBtn");
+    if (allBtn) allBtn.classList.toggle("on", AR.all);
+
+    loadArCats(cur).then(() => loadAr(true));
+  });
+}
+
+async function loadArCats(cur) {
+  const box = $("#arCatChips");
+  box.innerHTML = "";
+  if (AR.all || !cur || AR.kind === "live") { AR.cat = ""; return; }
+  arChip(box, "كل التصنيفات", AR.cat === "", () => { AR.cat = ""; AR.page = 1; renderArabic(); });
+  try {
+    const j = await apiGet(`/api/ar/cats?src=${encodeURIComponent(cur.id)}&kind=${encodeURIComponent(AR.kind)}`, { timeout: 20000 });
+    (j.cats || []).slice(0, 40).forEach(c => arChip(box, c.label, AR.cat === c.slug, () => {
+      AR.cat = c.slug; AR.page = 1; renderArabic();
+    }));
+    if (j.error) box.appendChild(el("span", "hintline", "تعذّر جلب التصنيفات"));
+  } catch {
+    box.appendChild(el("span", "hintline", "تعذّر جلب التصنيفات"));
+  }
+}
+
+/** بطاقة بلون المصدر وزر مفضلة — تفتح المشغّل مباشرة. */
+function arCard(it) {
+  const c = card(it);
+  c.classList.add("arcard");
+  if (it.sourceName) {
+    const b = el("span", "badge src", esc(it.sourceName));
+    const poster = c.querySelector(".poster");
+    if (poster) poster.appendChild(b);
+  }
+  if (!it.playable) c.classList.add("explore");
+  const fav = el("button", "favbtn" + (S.fav.some(x => x.id === it.id) ? " on" : ""));
+  fav.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 20.3 4.9 13a4.6 4.6 0 0 1 6.5-6.5l.6.6.6-.6A4.6 4.6 0 1 1 19.1 13z"/></svg>';
+  fav.addEventListener("click", e => {
+    e.stopPropagation();
+    toggleFavAr(it);
+    fav.classList.toggle("on", S.fav.some(x => x.id === it.id));
+  });
+  const poster = c.querySelector(".poster");
+  if (poster) poster.appendChild(fav);
+
+  const clone = c.cloneNode(true);
+  clone.addEventListener("click", () => openArPlay(it));
+  const cf = clone.querySelector(".favbtn");
+  if (cf) cf.addEventListener("click", e => {
+    e.stopPropagation();
+    toggleFavAr(it);
+    cf.classList.toggle("on", S.fav.some(x => x.id === it.id));
+  });
+  return clone;
+}
+
+function toggleFavAr(it) {
+  const i = S.fav.findIndex(x => x.id === it.id);
+  if (i >= 0) { S.fav.splice(i, 1); toast("أُزيلت من المفضلة"); }
+  else { S.fav.unshift(it); toast("أُضيفت إلى المفضلة"); }
+  saveLocal();
+  syncFav(it, i >= 0);
+  if (AR.cur && AR.cur.id === it.id) $("#arpFav").classList.toggle("on", i < 0);
+}
+
+function arStopIo() {
+  if (AR.io) { AR.io.disconnect(); AR.io = null; }
+}
+
+async function loadAr(reset) {
+  const grid = $("#arGrid"), pager = $("#arPager"), info = $("#arInfo");
+  if (!grid || AR.loading) return;
+  AR.loading = true;
+  arStopIo();
+  if (reset) {
+    AR.page = 1;
+    grid.innerHTML = "";
+    for (let i = 0; i < 10; i++) grid.appendChild(skelCard());
+  }
+  pager.innerHTML = "";
+  info.textContent = "جارٍ التحميل…";
+
+  try {
+    let j;
+    if (AR.all && AR.q) {
+      j = await apiGet(`/api/ar/search?q=${encodeURIComponent(AR.q)}&kinds=${encodeURIComponent(AR.kind)}`, { timeout: 45000 });
+    } else {
+      const qs = new URLSearchParams({ src: AR.src, kind: AR.kind, page: String(AR.page), cat: AR.cat || "", q: AR.q || "" });
+      j = await apiGet("/api/ar/list?" + qs.toString(), { timeout: 40000 });
+    }
+    const items = j.items || [];
+    if (reset) grid.innerHTML = "";
+    items.forEach(it => { reg(it); grid.appendChild(arCard(it)); });
+
+    if (AR.all && AR.q && j.groups) {
+      const ok = j.groups.filter(g => g.count).map(g => `${g.name} ${g.count}`);
+      info.innerHTML = `<b>بحث في كل المصادر</b> · ${items.length} نتيجة${ok.length ? " — " + esc(ok.join(" · ")) : ""}`;
+    } else {
+      info.innerHTML = j.ok
+        ? `<b>${esc(j.name || AR.src)}</b> · ${items.length} عنصر${j.total ? " من " + j.total : ""}${j.maxPage > 1 ? " · صفحة " + j.page + "/" + j.maxPage : ""}`
+        : `<span style="color:#ffb0b0">${esc(j.error || "تعذّر جلب القائمة")}</span>`;
+    }
+
+    if (!items.length && j.ok) {
+      grid.innerHTML = `<div class="empty" style="grid-column:1/-1"><b>لا عناصر</b>${AR.q ? "جرّب كلمة أخرى أو أطفئ «كل المصادر»" : "جرّب تصنيفًا آخر أو صفحة أخرى"}</div>`;
+    }
+    if (!j.ok) {
+      grid.innerHTML = `<div class="errbox" style="grid-column:1/-1">${esc(j.error || "تعذّر جلب القائمة")}
+        <button class="btn ghost" style="padding:6px 12px;font-size:11.5px;margin-inline-start:8px" id="arRetry">إعادة المحاولة</button></div>`;
+      const rb = $("#arRetry");
+      if (rb) rb.addEventListener("click", () => loadAr(true));
+    }
+
+    // تمرير لا نهائي بدل زر «المزيد»
+    if (j.maxPage > AR.page && !(AR.all && AR.q)) {
+      const more = el("div", "arsentinel", "جارٍ تحميل المزيد…");
+      pager.appendChild(more);
+      AR.io = new IntersectionObserver(es => {
+        if (es.some(e => e.isIntersecting) && !AR.loading) {
+          AR.page++;
+          arStopIo();
+          loadAr(false);
+        }
+      }, { rootMargin: "400px" });
+      AR.io.observe(more);
+    }
+  } catch (e) {
+    grid.innerHTML = `<div class="errbox" style="grid-column:1/-1">${esc(e.message)}</div>`;
+    info.textContent = "";
+  } finally { AR.loading = false; }
+}
+
+/* ---------- المشغّل ---------- */
+function arStop() {
+  if (AR.hls) { try { AR.hls.destroy(); } catch {} AR.hls = null; }
+  const v = $("#arpVideo");
+  if (v) { try { v.pause(); v.removeAttribute("src"); v.load(); } catch {} }
+  $("#arpStage").innerHTML = "";
+  $("#arpCtl").classList.add("hide");
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+}
+
+function closeArPlayer() {
+  arStop();
+  AR.cur = null;
+  $("#arPlayer").classList.add("hide");
+  document.body.classList.remove("arp-open");
+  document.body.style.overflow = "";
+}
+
+function arSaveProgress(t, d) {
+  if (!AR.cur || !d || !isFinite(d) || d < 30) return;
+  const pct = Math.min(100, Math.round((t / d) * 100));
+  if (pct < 1 || pct > 99) return;
+  S.prog[AR.cur.id] = { pct, t: Math.round(t), d: Math.round(d), at: Date.now(), it: AR.cur };
+  saveLocal();
+}
+
+function arResumeAt(id) {
+  const p = S.prog[id];
+  return p && p.t > 10 && p.pct < 97 ? p.t : 0;
+}
+
+async function openArPlay(it) {
+  AR.cur = it;
+  $("#arpTitle").textContent = it.title || "—";
+  $("#arpOpen").dataset.url = it.link || "";
+  $("#arpOpen").classList.toggle("hide", !it.link);
+  $("#arpFav").classList.toggle("on", S.fav.some(x => x.id === it.id));
+  $("#arpSrcs").innerHTML = "";
+  $("#arpNote").textContent = "";
+  $("#arpStage").innerHTML = `<div class="arp-load"><div class="spin"></div><span>جارٍ استخراج رابط التشغيل من ${esc(it.sourceName || it.source || "المصدر")}…</span></div>`;
+  $("#arPlayer").classList.remove("hide");
+  document.body.classList.add("arp-open");
+  document.body.style.overflow = "hidden";
+
+  if (it.playable === false) {
+    $("#arpStage").innerHTML = `<div class="arp-load">
+      <span>هذا العمل من كتالوج TMDB للاستكشاف فقط (بلا رابط تشغيل).</span>
+      <button class="btn primary" id="arpFind">ابحث عنه في المصادر العربية</button>
+      <button class="btn ghost" id="arpTmdb">صفحته على TMDB</button></div>`;
+    const f = $("#arpFind");
+    if (f) f.addEventListener("click", () => {
+      closeArPlayer();
+      AR.q = it.title;
+      AR.all = true;
+      const qi = $("#arQ");
+      if (qi) qi.value = it.title;
+      go("arabic");
+      loadAr(true);
+    });
+    const t = $("#arpTmdb");
+    if (t && it.link) t.addEventListener("click", () => window.open(it.link, "_blank", "noopener"));
+    return;
+  }
+
+  try {
+    const j = await apiGet(`/api/ar/resolve?id=${encodeURIComponent(it.id)}&kind=${encodeURIComponent(it.kind || "movie")}`, { timeout: 60000 });
+    if (!j.ok || !(j.sources || []).length) {
+      $("#arpStage").innerHTML = `<div class="arp-load"><span>${esc(j.error || "لا يوجد رابط تشغيل لهذا العمل")}</span>
+        <button class="btn ghost" id="arpRetry">إعادة المحاولة</button></div>`;
+      const r = $("#arpRetry");
+      if (r) r.addEventListener("click", () => openArPlay(it));
+      return;
+    }
+    const box = $("#arpSrcs");
+    box.innerHTML = "";
+    j.sources.forEach((s, i) => {
+      const b = el("button", "chip" + (i === 0 ? " on" : ""), esc(s.label || ("سيرفر " + (i + 1))));
+      b.addEventListener("click", () => {
+        box.querySelectorAll(".chip").forEach(x => x.classList.remove("on"));
+        b.classList.add("on");
+        arPlaySource(s);
+      });
+      box.appendChild(b);
+    });
+    arPlaySource(j.sources[0]);
+  } catch (e) {
+    $("#arpStage").innerHTML = `<div class="arp-load"><span>${esc(e.message)}</span></div>`;
+  }
+}
+
+function arCtlShow() {
+  const c = $("#arpCtl");
+  if (!c || c.classList.contains("hide")) return;
+  c.classList.add("on");
+  clearTimeout(AR.ctlTimer);
+  AR.ctlTimer = setTimeout(() => {
+    const v = $("#arpVideo");
+    if (v && !v.paused) c.classList.remove("on");
+  }, 3200);
+}
+
+function arPlaySource(s) {
+  arStop();
+  const stage = $("#arpStage");
+  const openBtn = $("#arpOpen");
+  openBtn.dataset.url = s.url || "";
+  openBtn.classList.toggle("hide", !s.url);
+
+  if (s.type === "iframe") {
+    stage.innerHTML = `<iframe id="arpFrame" src="${esc(s.url)}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="no-referrer"></iframe>`;
+    let host = "";
+    try { host = new URL(s.url).host; } catch {}
+    $("#arpNote").innerHTML = `سيرفر مضمّن من <b dir="ltr">${esc(host)}</b> — إذا ظهرت رسالة حجب استخدم زر الفتح الخارجي ↗`;
+    return;
+  }
+
+  stage.innerHTML = `<video id="arpVideo" playsinline preload="metadata"></video>`;
+  const v = $("#arpVideo");
+  const src = s.playUrl || s.url;
+  const ctl = $("#arpCtl");
+  ctl.classList.remove("hide");
+  ctl.classList.add("on");
+  // أيقونات أزرار التحكم (تُضبط مرة واحدة عند بناء المشغّل)
+  $("#arpPlay").innerHTML = ICON.play;
+  $("#arpBack").innerHTML = ICON.back;
+  $("#arpFwd").innerHTML = ICON.fwd;
+  $("#arpMute").innerHTML = ICON.vol;
+  $("#arpPip").innerHTML = ICON.pip;
+  $("#arpFs").innerHTML = ICON.full;
+  arCtlShow();
+  $("#arpQual").classList.add("hide");
+  $("#arpQual").innerHTML = "";
+
+  if (s.type === "hls") {
+    if (window.Hls && window.Hls.isSupported()) {
+      AR.hls = new window.Hls({ maxBufferLength: 30, enableWorker: true });
+      AR.hls.loadSource(src);
+      AR.hls.attachMedia(v);
+      AR.hls.on(window.Hls.Events.MANIFEST_PARSED, () => {
+        const levels = (AR.hls.levels || []).filter(l => l.height);
+        if (levels.length > 1) {
+          const sel = $("#arpQual");
+          sel.innerHTML = '<option value="-1">تلقائي</option>' +
+            levels.map((l, i) => `<option value="${i}">${l.height}p</option>`).join("");
+          sel.classList.remove("hide");
+        }
+        v.play().catch(() => {});
+      });
+      AR.hls.on(window.Hls.Events.ERROR, (_, data) => {
+        if (data && data.fatal) {
+          $("#arpNote").innerHTML = `<span style="color:#ffb0b0">تعذّر تشغيل البث (${esc(data.details || "خطأ")})</span> — جرّب سيرفرًا آخر أو الفتح الخارجي ↗`;
+        }
+      });
+    } else if (v.canPlayType("application/vnd.apple.mpegurl")) {
+      v.src = src;
+    } else {
+      $("#arpNote").textContent = "المتصفح لا يدعم HLS — استخدم زر الفتح الخارجي ↗";
+    }
+  } else {
+    v.src = src;
+  }
+
+  const resume = arResumeAt(AR.cur.id);
+  if (resume) v.addEventListener("loadedmetadata", () => { if (v.duration > resume) v.currentTime = resume; }, { once: true });
+
+  const play = $("#arpPlay"), seek = $("#arpSeek"), time = $("#arpTime");
+  const paint = () => {
+    play.innerHTML = v.paused ? ICON.play : ICON.pause;
+    const d = v.duration || 0;
+    if (d) seek.value = String(Math.round((v.currentTime / d) * 1000));
+    time.textContent = fmt(v.currentTime) + " / " + (d ? fmt(d) : "مباشر");
+    seek.style.setProperty("--p", (d ? (v.currentTime / d) * 100 : 0) + "%");
+  };
+  play.onclick = () => { v.paused ? v.play().catch(() => {}) : v.pause(); };
+  $("#arpBack").onclick = () => { v.currentTime = Math.max(0, v.currentTime - 10); };
+  $("#arpFwd").onclick = () => { v.currentTime = Math.min(v.duration || 1e9, v.currentTime + 10); };
+  seek.oninput = () => { if (v.duration) v.currentTime = (Number(seek.value) / 1000) * v.duration; };
+  $("#arpMute").onclick = () => { v.muted = !v.muted; $("#arpMute").innerHTML = v.muted ? ICON.mute : ICON.vol; };
+  $("#arpRate").onchange = e => { v.playbackRate = Number(e.target.value); };
+  $("#arpQual").onchange = e => { if (AR.hls) AR.hls.currentLevel = Number(e.target.value); };
+  $("#arpPip").onclick = () => { if (document.pictureInPictureElement) document.exitPictureInPicture().catch(() => {}); else v.requestPictureInPicture && v.requestPictureInPicture().catch(() => {}); };
+  $("#arpFs").onclick = () => {
+    const box = $("#arPlayer");
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    else box.requestFullscreen && box.requestFullscreen().catch(() => {});
+  };
+
+  v.addEventListener("timeupdate", paint);
+  v.addEventListener("play", () => { paint(); arCtlShow(); });
+  v.addEventListener("pause", () => { paint(); $("#arpCtl").classList.add("on"); });
+  v.addEventListener("loadedmetadata", paint);
+  v.addEventListener("click", () => { v.paused ? v.play().catch(() => {}) : v.pause(); });
+  v.addEventListener("error", () => {
+    $("#arpNote").innerHTML = `<span style="color:#ffb0b0">تعذّر تشغيل هذا السيرفر</span> — جرّب سيرفرًا آخر أو الفتح الخارجي ↗`;
+  });
+  v.addEventListener("timeupdate", () => arSaveProgress(v.currentTime, v.duration));
+  stage.addEventListener("mousemove", arCtlShow);
+  stage.addEventListener("touchstart", arCtlShow, { passive: true });
+  paint();
+
+  $("#arpNote").innerHTML = `تشغيل مباشر (${esc(String(s.type).toUpperCase())}) عبر بروكسي السيرفر · السرعة والجودة من الأزرار بالأسفل`;
+}
+
+(function bindArUi() {
+  const close = $("#arpClose");
+  if (close) close.addEventListener("click", closeArPlayer);
+  const open = $("#arpOpen");
+  if (open) open.addEventListener("click", () => {
+    const u = open.dataset.url;
+    if (u) window.open(u, "_blank", "noopener");
+  });
+  const fav = $("#arpFav");
+  if (fav) fav.addEventListener("click", () => { if (AR.cur) toggleFavAr(AR.cur); });
+  document.addEventListener("keydown", e => {
+    const open2 = !$("#arPlayer").classList.contains("hide");
+    if (!open2) return;
+    const v = $("#arpVideo");
+    if (e.key === "Escape") return closeArPlayer();
+    if (!v) return;
+    if (e.key === " " || e.code === "Space") { e.preventDefault(); v.paused ? v.play() : v.pause(); }
+    if (e.key === "ArrowRight") v.currentTime += 10;
+    if (e.key === "ArrowLeft") v.currentTime = Math.max(0, v.currentTime - 10);
+    if (e.key.toLowerCase() === "m") { v.muted = !v.muted; $("#arpMute").innerHTML = v.muted ? ICON.mute : ICON.vol; }
+    if (e.key.toLowerCase() === "f") $("#arpFs").click();
+    arCtlShow();
+  });
+
+  const q = $("#arQ"), btn = $("#arSearchBtn");
+  const doSearch = () => {
+    AR.q = (q.value || "").trim();
+    AR.page = 1;
+    loadAr(true);
+  };
+  if (btn) btn.addEventListener("click", doSearch);
+  if (q) q.addEventListener("keydown", e => { if (e.key === "Enter") doSearch(); });
+
+  const all = $("#arAllBtn");
+  if (all) all.addEventListener("click", () => {
+    AR.all = !AR.all;
+    LS.set("arAll", AR.all);
+    AR.q = AR.all ? (q ? (q.value || "").trim() : "") : "";
+    renderArabic();
+  });
+})();
+
 /* ---------------- navigation ---------------- */
-const VIEWS = ["home", "search", "library", "browse", "sections", "history", "sources", "detail", "settings"];
+const VIEWS = ["home", "search", "library", "browse", "sections", "history", "sources", "arabic", "detail", "settings"];
 function go(v) {
   S.view = v;
   VIEWS.forEach(x => { const n = $("#view-" + x); if (n) n.classList.toggle("hide", x !== v); });
@@ -1406,6 +1887,7 @@ function go(v) {
   if (v === "sources") renderSources();
   if (v === "history") renderHistory();
   if (v === "sections") renderSections();
+  if (v === "arabic") renderArabic();
 }
 document.addEventListener("click", e => { if (e.target.closest("#browseBack")) go("home"); });
 $$("#tabs button, #deskNav button").forEach(b => b.addEventListener("click", () => go(b.dataset.go)));
@@ -1480,7 +1962,7 @@ window.Cinema = { S, REG, version: VERSION };   // للتشخيص من الكو�
   S.mode = await detectMode();
   if (S.user) $("#accountBtn").classList.add("on");
   if (S.mode === "api") {
-    try { const s = await apiGet("/api/sources"); S.sources = (s.sources || []).map(x => ({ ...x, short: x.id === "archive" ? "IA" : "TV" })); } catch {}
+    try { const s = await apiGet("/api/sources"); S.sources = (s.sources || []).map(x => ({ ...x, short: x.short || (x.id === "archive" ? "IA" : "TV") })); } catch {}
   }
   renderHome();
   renderChips();
