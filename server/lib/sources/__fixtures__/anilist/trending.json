@@ -1,0 +1,89 @@
+{
+ "data": {
+  "Page": {
+   "media": [
+    {
+     "id": 1,
+     "title": {
+      "romaji": "Kimetsu no Yaiba",
+      "english": "Demon Slayer",
+      "native": "Kimetsu no Yaiba"
+     },
+     "coverImage": {
+      "large": "https://archive.org/services/img/house_on_haunted_hill_ipod",
+      "extraLarge": "https://archive.org/services/img/house_on_haunted_hill_ipod"
+     },
+     "bannerImage": "https://archive.org/services/img/house_on_haunted_hill_ipod",
+     "averageScore": 84,
+     "popularity": 89999,
+     "startDate": {
+      "year": 2019
+     },
+     "episodes": 26,
+     "duration": 24,
+     "genres": [
+      "Action",
+      "Fantasy"
+     ],
+     "description": "فتى يصبح قاطع شياطين بعد مأساة عائلته.",
+     "format": "TV",
+     "status": "FINISHED"
+    },
+    {
+     "id": 2,
+     "title": {
+      "romaji": "Shingeki no Kyojin",
+      "english": "Attack on Titan",
+      "native": "Shingeki no Kyojin"
+     },
+     "coverImage": {
+      "large": "https://archive.org/services/img/carnival_of_souls",
+      "extraLarge": "https://archive.org/services/img/carnival_of_souls"
+     },
+     "bannerImage": "https://archive.org/services/img/carnival_of_souls",
+     "averageScore": 86,
+     "popularity": 89998,
+     "startDate": {
+      "year": 2013
+     },
+     "episodes": 25,
+     "duration": 24,
+     "genres": [
+      "Action",
+      "Drama"
+     ],
+     "description": "البشرية تحارب عمالقة تلتهم الناس.",
+     "format": "TV",
+     "status": "FINISHED"
+    },
+    {
+     "id": 3,
+     "title": {
+      "romaji": "Jujutsu Kaisen",
+      "english": "Jujutsu Kaisen",
+      "native": "Jujutsu Kaisen"
+     },
+     "coverImage": {
+      "large": "https://archive.org/services/img/his_girl_friday",
+      "extraLarge": "https://archive.org/services/img/his_girl_friday"
+     },
+     "bannerImage": "https://archive.org/services/img/his_girl_friday",
+     "averageScore": 83,
+     "popularity": 89997,
+     "startDate": {
+      "year": 2020
+     },
+     "episodes": 24,
+     "duration": 24,
+     "genres": [
+      "Action",
+      "Supernatural"
+     ],
+     "description": "طالب يبتلع إصبعًا ملعونًا فيدخل عالم السحرة.",
+     "format": "TV",
+     "status": "FINISHED"
+    }
+   ]
+  }
+ }
+}
