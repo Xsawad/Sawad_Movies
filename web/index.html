@@ -9,18 +9,19 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icons/icon.svg">
-<link rel="stylesheet" href="/assets/app.css">
+<link rel="stylesheet" href="/assets/app.css?v=11.1">
 </head>
 <body>
 
 <header>
   <div class="hrow">
-    <div class="logo"><span class="mark">SM</span><div>Sawad Movies<small>أفلام ومسلسلات</small></div></div>
+    <div class="logo"><span class="mark">SM</span><div>Sawad Movies<small>أفلام ومسلسلات</small></div><span class="vpill" id="vpill">v11.1</span></div>
     <nav class="desktop-nav" id="deskNav">
       <button data-go="home" class="on">الرئيسية</button>
       <button data-go="search">البحث</button>
       <button data-go="library">مكتبتي</button>
       <button data-go="sections">الأقسام</button>
+      <button data-go="arabic">عربي</button>
       <button data-go="settings">الإعدادات</button>
     </nav>
     <div class="searchbox">
@@ -79,6 +80,21 @@
     <div class="genregrid" id="genreGrid"></div>
     <div class="grid" id="sectionGrid" style="margin-top:10px"></div>
     <div class="pager" id="sectionPager"></div>
+  </section>
+
+  <section id="view-arabic" class="hide">
+    <div class="secthead"><h1>المصادر العربية</h1><p>أفلام ومسلسلات وقنوات مباشرة من 6 مواقع — تصفّح وشغّل داخل التطبيق</p></div>
+    <div class="chips wrap" id="arSrcChips"></div>
+    <div class="chips wrap" id="arKindChips"></div>
+    <div class="chips" id="arCatChips"></div>
+    <div class="arSearch">
+      <input class="inp" id="arQ" placeholder="ابحث في كل المصادر…" autocomplete="off">
+      <button class="btn primary" id="arSearchBtn">بحث</button>
+      <button class="chip" id="arAllBtn" title="ابحث في المصادر الستة معًا">كل المصادر</button>
+    </div>
+    <div class="sectinfo" id="arInfo"></div>
+    <div class="grid" id="arGrid"></div>
+    <div class="pager" id="arPager"></div>
   </section>
 
   <section id="view-history" class="hide">
@@ -154,11 +170,49 @@
   <button data-go="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>البحث</button>
   <button data-go="library"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>مكتبتي</button>
   <button data-go="sections"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7.5" height="7.5" rx="1.6"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.6"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.6"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.6"/></svg>الأقسام</button>
+  <button data-go="arabic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.4 3.8 5.5 3.8 9S14.5 18.6 12 21c-2.5-2.4-3.8-5.5-3.8-9S9.5 5.4 12 3z"/></svg>عربي</button>
   <button data-go="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2 2 2 0 1 1-4 0 1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15a2 2 0 1 1 0-4 1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 4.1a2 2 0 1 1 4 0 1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 21 11a2 2 0 1 1 0 4z"/></svg>الإعدادات</button>
 </nav>
 
 <div id="toast"></div>
 <div id="player" class="hide"></div>
+
+<div id="arPlayer" class="hide">
+  <div class="arp-bar">
+    <button class="iconbtn" id="arpClose" title="إغلاق">✕</button>
+    <b id="arpTitle">—</b>
+    <div class="arp-actions">
+      <button class="iconbtn" id="arpFav" title="المفضلة">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M12 20.3 4.9 13a4.6 4.6 0 0 1 6.5-6.5l.6.6.6-.6A4.6 4.6 0 1 1 19.1 13z"/></svg>
+      </button>
+      <button class="iconbtn" id="arpOpen" title="فتح في نافذة جديدة">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="arp-stage" id="arpStage"></div>
+  <div class="arp-ctl hide" id="arpCtl">
+    <input type="range" id="arpSeek" class="arp-seek" min="0" max="1000" value="0" step="1" aria-label="موضع التشغيل">
+    <div class="arp-row">
+      <button class="arpb" id="arpPlay" title="تشغيل/إيقاف"></button>
+      <button class="arpb" id="arpBack" title="−10 ثوانٍ"></button>
+      <button class="arpb" id="arpFwd" title="+10 ثوانٍ"></button>
+      <span class="arp-time" id="arpTime">0:00 / 0:00</span>
+      <span class="arp-sp"></span>
+      <select class="arp-sel" id="arpQual" title="الجودة"></select>
+      <select class="arp-sel" id="arpRate" title="السرعة">
+        <option value="0.5">0.5×</option><option value="0.75">0.75×</option>
+        <option value="1" selected>1×</option><option value="1.25">1.25×</option>
+        <option value="1.5">1.5×</option><option value="2">2×</option>
+      </select>
+      <button class="arpb" id="arpMute" title="الصوت"></button>
+      <button class="arpb" id="arpPip" title="صورة داخل صورة"></button>
+      <button class="arpb" id="arpFs" title="ملء الشاشة"></button>
+    </div>
+  </div>
+  <div class="arp-srcs" id="arpSrcs"></div>
+  <div class="arp-note" id="arpNote"></div>
+</div>
 
 <div id="authModal" class="modal hide">
   <div class="sheet">
@@ -176,6 +230,7 @@
   </div>
 </div>
 
-<script src="/assets/app.js?v=10.4"></script>
+<script src="/assets/vendor/hls.min.js"></script>
+<script src="/assets/app.js?v=11.1"></script>
 </body>
 </html>
