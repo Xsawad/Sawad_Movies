@@ -91,6 +91,7 @@ main{max-width:1280px;margin:0 auto;padding:0 0 24px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:14px;padding:0 16px}
 .grid .card{width:auto}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:12px 16px 4px;scrollbar-width:none}
+.chips.wrap{flex-wrap:wrap;overflow:visible}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:0 0 auto;padding:8px 15px;border-radius:999px;background:var(--card);border:1px solid var(--line);
   font-size:12.5px;font-weight:700;color:#c7cdd8}
@@ -102,7 +103,7 @@ main{max-width:1280px;margin:0 auto;padding:0 0 24px}
 .empty b{display:block;color:var(--txt);font-size:16px;margin-bottom:6px}
 .errbox{margin:14px 16px;padding:14px 16px;border-radius:14px;background:rgba(255,92,92,.08);
   border:1px solid rgba(255,92,92,.35);color:#ffd6d6;font-size:12.5px;display:flex;gap:10px;align-items:center;justify-content:space-between}
-nav.tabs{position:fixed;inset-inline:0;bottom:0;z-index:50;display:grid;grid-template-columns:repeat(5,1fr);
+nav.tabs{position:fixed;inset-inline:0;bottom:0;z-index:50;display:grid;grid-template-columns:repeat(6,1fr);
   background:rgba(14,15,20,.97);backdrop-filter:blur(16px);border-top:1px solid rgba(255,255,255,.07);
   padding:7px 4px calc(7px + env(safe-area-inset-bottom))}
 nav.tabs button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;color:#8b92a2;
@@ -447,3 +448,198 @@ table.tbl tr:last-child td{border-bottom:0}
 .genregrid button:hover{transform:translateY(-1px)}
 .sectinfo{padding:6px 16px 0;color:var(--muted);font-size:11.5px}
 @media(min-width:860px){ .genregrid{padding:14px 24px 4px} .sectinfo{padding:6px 24px 0} }
+
+/* ================= المصادر العربية ================= */
+.arSearch{display:flex;gap:8px;padding:2px 16px 4px;max-width:640px}
+.arSearch .inp{flex:1;background:var(--card);border:1px solid var(--line);border-radius:12px;
+  padding:11px 14px;color:var(--txt);font-family:inherit;font-size:14px;outline:0}
+.arSearch .inp:focus{border-color:rgba(245,185,46,.55)}
+#arPlayer{position:fixed;inset:0;z-index:200;background:#040407;display:flex;flex-direction:column;
+  padding-top:env(safe-area-inset-top)}
+/* الشريط السفلي والهيدر يختفيان أثناء التشغيل حتى لا يظهرا خلف المشغّل */
+body.arp-open header,body.arp-open nav.tabs{display:none}
+body.arp-open{padding-bottom:0}
+.arp-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;
+  background:var(--panel);border-bottom:1px solid rgba(255,255,255,.08)}
+.arp-bar b{font-size:14.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.arp-actions{display:flex;gap:8px;flex:0 0 auto}
+.arp-stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:#000;position:relative}
+.arp-stage video{width:100%;height:100%;max-height:100%;object-fit:contain;background:#000}
+.arp-stage iframe{width:100%;height:100%;border:0;background:#000}
+.arp-srcs{display:flex;gap:8px;padding:12px 14px;overflow-x:auto;flex-wrap:nowrap;
+  border-top:1px solid rgba(255,255,255,.08);scrollbar-width:none}
+.arp-srcs::-webkit-scrollbar{display:none}
+.arp-note{padding:0 14px calc(16px + env(safe-area-inset-bottom));font-size:11.5px;color:var(--muted);
+  line-height:1.6;background:#040407}
+.arp-load{display:flex;flex-direction:column;align-items:center;gap:14px;color:var(--muted);font-size:13px;
+  padding:24px;text-align:center;max-width:420px}
+.spin{width:30px;height:30px;border-radius:50%;border:3px solid rgba(255,255,255,.14);
+  border-top-color:var(--gold);animation:arspin .8s linear infinite}
+@keyframes arspin{to{transform:rotate(360deg)}}
+@media(min-width:900px){
+  .arSearch{padding-inline:16px}
+}
+
+/* ============================================================
+   v11.0 — طبقة سينمائية: ألوان، زجاج، حركات، مشغّل متقدم
+   ============================================================ */
+:root{
+  --bg:#06060a;
+  --panel:#0e0f15;
+  --card:#15161f;
+  --line:#242736;
+  --gold:#ffc233;
+  --gold2:#ff8a3d;
+  --violet:#8b5cf6;
+  --ok:#35e0a1;
+  --txt:#f6f7fb;
+  --muted:#98a0b3;
+  --shadow:0 24px 60px rgba(0,0,0,.6);
+  --glow:0 0 0 1px rgba(255,194,51,.35),0 18px 40px rgba(255,138,61,.18);
+}
+html,body{background:
+  radial-gradient(900px 500px at 85% -8%,rgba(255,194,51,.10),transparent 60%),
+  radial-gradient(700px 420px at 5% 8%,rgba(139,92,246,.10),transparent 62%),
+  var(--bg);
+  background-attachment:fixed}
+header{background:linear-gradient(180deg,rgba(6,6,10,.96),rgba(6,6,10,.62));
+  border-bottom:1px solid rgba(255,255,255,.06);backdrop-filter:blur(18px) saturate(140%)}
+.logo .mark{background:linear-gradient(140deg,var(--gold),var(--gold2));box-shadow:0 6px 18px rgba(255,138,61,.35)}
+.searchbox{background:rgba(255,255,255,.045);border-color:rgba(255,255,255,.09)}
+.searchbox:focus-within{border-color:rgba(255,194,51,.55);box-shadow:0 0 0 3px rgba(255,194,51,.10)}
+.iconbtn{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.10);transition:.18s}
+.iconbtn:hover{background:rgba(255,255,255,.1);transform:translateY(-1px)}
+
+/* الهيرو */
+.hero{min-height:400px;border-radius:26px;margin:16px 16px 10px;
+  border:1px solid rgba(255,255,255,.07);box-shadow:var(--shadow)}
+.hero .bg{animation:kb 26s ease-in-out infinite alternate}
+@keyframes kb{from{transform:scale(1) translate3d(0,0,0)}to{transform:scale(1.08) translate3d(-1.5%,-1%,0)}}
+.hero h1{font-weight:900;letter-spacing:-1px;
+  background:linear-gradient(100deg,#fff 20%,var(--gold) 58%,var(--gold2) 90%);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .inner{padding:30px 26px}
+.hero .meta{font-size:12.5px}
+.tagline{background:linear-gradient(120deg,var(--gold),var(--gold2));box-shadow:0 8px 22px rgba(255,138,61,.28)}
+.dots i.on{background:var(--gold);width:22px}
+
+/* الأزرار */
+.btn.primary{background:linear-gradient(120deg,var(--gold),var(--gold2));color:#1a1205;
+  box-shadow:0 10px 26px rgba(255,138,61,.28);border:0}
+.btn.primary:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.btn.ghost{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.13);backdrop-filter:blur(6px)}
+
+/* البطاقات */
+.poster{border-radius:16px;border-color:rgba(255,255,255,.08)}
+.card{transition:transform .2s ease}
+.card:hover{transform:translateY(-5px)}
+.card:hover .poster{transform:none;box-shadow:0 22px 44px rgba(0,0,0,.62),0 0 0 1px rgba(255,194,51,.28)}
+.poster .shade{background:linear-gradient(0deg,rgba(0,0,0,.94) 4%,rgba(0,0,0,.35) 48%,rgba(0,0,0,.05) 78%)}
+.poster .playdot{background:linear-gradient(140deg,var(--gold),var(--gold2));color:#1a1205;
+  box-shadow:0 10px 26px rgba(255,138,61,.45)}
+.badge{backdrop-filter:blur(6px);letter-spacing:.2px}
+.badge.type.series{background:linear-gradient(120deg,var(--gold),var(--gold2))}
+.badge.src{background:rgba(10,10,14,.72);color:var(--gold);border:1px solid rgba(255,194,51,.4);
+  font-size:9px;top:auto;bottom:8px;inset-inline-start:8px}
+.card .clabel{font-size:12px;color:#d7dce6}
+.favbtn{position:absolute;top:8px;inset-inline-end:8px;width:30px;height:30px;border-radius:50%;
+  display:grid;place-items:center;background:rgba(8,8,12,.6);border:1px solid rgba(255,255,255,.16);
+  color:#cfd6e2;z-index:3;transition:.16s;backdrop-filter:blur(6px)}
+.favbtn svg{width:15px;height:15px;opacity:.75}
+.favbtn:hover{transform:scale(1.08)}
+.favbtn.on{color:#ff4d6d;border-color:rgba(255,77,109,.5);background:rgba(255,77,109,.14)}
+.favbtn.on svg{opacity:1}
+.badge.dur{inset-inline-end:auto;inset-inline-start:auto;right:8px;top:auto;bottom:8px;display:none}
+.arcard.explore .playdot{background:rgba(139,92,246,.95);color:#fff}
+
+/* الشرائح */
+.chip{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.09);color:#cbd2de;transition:.16s}
+.chip:hover{background:rgba(255,255,255,.1)}
+.chip.on{background:linear-gradient(120deg,var(--gold),var(--gold2));color:#1a1205;
+  box-shadow:0 8px 20px rgba(255,138,61,.25)}
+.chips.wrap{gap:9px}
+#arAllBtn.on{background:linear-gradient(120deg,var(--violet),#6366f1);color:#fff;box-shadow:0 8px 20px rgba(139,92,246,.3)}
+
+/* العناوين */
+.secthead h1{font-size:24px;font-weight:900;letter-spacing:-.4px}
+.secthead h1::after{content:"";display:block;width:46px;height:3px;border-radius:3px;margin-top:8px;
+  background:linear-gradient(90deg,var(--gold),transparent)}
+.sectinfo{font-size:11.5px;color:var(--muted);padding:0 16px 8px}
+
+/* الشريط السفلي */
+nav.tabs{background:rgba(10,11,16,.92);border-top-color:rgba(255,255,255,.08);
+  backdrop-filter:blur(22px) saturate(150%)}
+nav.tabs button{position:relative;transition:.16s}
+nav.tabs button.on{color:var(--gold)}
+nav.tabs button.on::before{content:"";position:absolute;top:-7px;width:26px;height:3px;border-radius:3px;
+  background:linear-gradient(90deg,var(--gold),var(--gold2));box-shadow:0 0 14px rgba(255,194,51,.7)}
+
+/* شاشة التفاصيل */
+#detail .dposter img{filter:saturate(1.05)}
+#detail .dback{background-size:cover;filter:blur(26px) saturate(120%);opacity:.42}
+
+/* ============ مشغّل المصادر العربية ============ */
+.arp-stage video{background:#000}
+.arp-ctl{position:absolute;inset-inline:0;bottom:0;padding:10px 12px 12px;
+  background:linear-gradient(0deg,rgba(0,0,0,.92),rgba(0,0,0,.55) 60%,transparent);
+  opacity:0;transform:translateY(8px);transition:.22s;pointer-events:none}
+.arp-ctl.on{opacity:1;transform:none;pointer-events:auto}
+#arPlayer{position:relative}
+.arp-ctl{position:absolute;bottom:0;left:0;right:0;z-index:5}
+.arp-seek{-webkit-appearance:none;appearance:none;width:100%;height:20px;background:transparent;cursor:pointer;margin:0}
+.arp-seek::-webkit-slider-runnable-track{height:5px;border-radius:3px;
+  background:linear-gradient(90deg,var(--gold) var(--p,0%),rgba(255,255,255,.22) var(--p,0%))}
+.arp-seek::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;border-radius:50%;
+  background:#fff;margin-top:-5px;box-shadow:0 2px 8px rgba(0,0,0,.6)}
+.arp-seek::-moz-range-track{height:5px;border-radius:3px;background:rgba(255,255,255,.22)}
+.arp-seek::-moz-range-progress{height:5px;border-radius:3px;background:var(--gold)}
+.arp-seek::-moz-range-thumb{width:14px;height:14px;border:0;border-radius:50%;background:#fff}
+.arp-row{display:flex;align-items:center;gap:8px;margin-top:2px}
+.arpb{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:#eef1f7;
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12)}
+.arpb:hover{background:rgba(255,255,255,.16)}
+.arpb svg{width:17px;height:17px}
+.arp-time{font-size:11px;color:#cdd4e0;font-variant-numeric:tabular-nums;white-space:nowrap}
+.arp-sp{flex:1}
+.arp-sel{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.14);color:#eef1f7;
+  border-radius:9px;padding:6px 6px;font-family:inherit;font-size:11px;outline:0}
+.arp-sel option{background:#14151c;color:#fff}
+.arsentinel{text-align:center;color:var(--muted);font-size:12px;padding:16px}
+.arSearch{display:flex;gap:8px;padding:4px 16px 6px;max-width:none}
+.arSearch .inp{flex:1;min-width:0}
+@media(max-width:420px){
+  .arp-sel{padding:5px 3px;font-size:10px}
+  .arpb{width:31px;height:31px}
+  .arp-time{font-size:10px}
+}
+
+/* --- تصحيحات v11 (بعد المراجعة) --- */
+/* شريط تحكم المشغّل داخل التخطيط بدل التراكب: أوضح على الجوال ولا يغطي المصادر */
+.arp-ctl,.arp-ctl.on{position:static;opacity:1;transform:none;pointer-events:auto;
+  background:linear-gradient(180deg,#0b0c11,#080910);padding:8px 12px 10px;
+  border-top:1px solid rgba(255,255,255,.06)}
+#arPlayer{position:fixed}
+/* شارة المدة تبقى ظاهرة أسفل يمين البوستر (وزر المفضلة أعلى اليمين) */
+.badge.dur{display:block;top:auto;bottom:8px;inset-inline-end:8px;inset-inline-start:auto;
+  background:rgba(10,10,14,.72);border:1px solid rgba(255,255,255,.14)}
+/* بطاقة الاستكشاف (TMDB) بلا زر تشغيل ذهبي */
+.arcard.explore .playdot{background:rgba(139,92,246,.95);color:#fff}
+.arcard.explore .poster::after{content:"استكشاف";position:absolute;top:8px;inset-inline-start:8px;
+  font-size:9px;font-weight:800;color:#fff;background:rgba(139,92,246,.9);padding:3px 8px;border-radius:999px}
+.arcard.explore .badge.type{display:none}
+
+/* --- v11: ترتيب الشارات على البطاقة (بلا تراكب) --- */
+.badge.src{top:32px;bottom:auto;inset-inline-start:8px;background:rgba(10,10,14,.72);
+  color:var(--gold);border:1px solid rgba(255,194,51,.38)}
+.badge.dur{top:8px;bottom:auto;inset-inline-end:8px}
+.arcard .badge.dur{display:none}
+.arcard .favbtn{top:8px}
+.arcard.explore .poster::after{top:32px}
+
+/* شريط التقدّم يمتلئ من اليسار دائمًا (أوضح مع RTL) */
+#arpSeek{direction:ltr}
+
+/* شارة الإصدار الظاهرة في الهيدر — للتأكد من النسخة المنشورة بسرعة */
+.vpill{font-size:10px;font-weight:800;color:var(--gold);border:1px solid rgba(255,194,51,.45);
+  background:rgba(255,194,51,.10);padding:2px 7px;border-radius:999px;margin-inline-start:6px;
+  letter-spacing:.2px;white-space:nowrap}
