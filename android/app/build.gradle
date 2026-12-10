@@ -1,0 +1,37 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.sawad.movies'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.sawad.movies"
+        minSdk 23
+        targetSdk 34
+        versionCode 130
+        versionName "13.0"
+        // عنوان السيرفر: للمحاكي 10.0.2.2 يعادل localhost.
+        // لبناء نسخة حقيقية:  ./gradlew assembleDebug -PserverUrl=https://movies.example.com
+        def serverUrl = (project.findProperty("serverUrl") ?: "http://10.0.2.2:8080").toString()
+        buildConfigField "String", "SERVER_URL", "\"" + serverUrl + "\""
+        ""
+    }
+
+    buildFeatures { buildConfig true }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.7.0'
+    implementation 'androidx.webkit:webkit:1.11.0'
+}
