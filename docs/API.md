@@ -74,3 +74,56 @@
 ## أكواد الحالة
 `200` نجاح · `201` أُنشئ · `400` طلب خاطئ · `401` غير مصادق · `403` ممنوع ·
 `404` غير موجود · `409` تعارض · `429` تجاوز الحد · `502` فشل المصدر الخارجي.
+
+## المصادر العربية
+
+كل عنصر معرّفه `ar:<source>:<rawId>`، والمصادر: `cimawbas` · `shoffree` · `shooflive` · `aloytv` · `akwams` · `alwanlive` · `tmdb-ar` (استكشاف فقط، `playable:false`).
+
+### `GET /api/ar/sources`
+```json
+{ "ok": true,
+  "kinds": [ { "id": "movie", "label": "أفلام" }, { "id": "series", "label": "مسلسلات" }, { "id": "live", "label": "قنوات مباشرة" } ],
+  "sources": [ { "id": "cimawbas", "name": "CimaWbas", "short": "CW", "kinds": ["movie"], "desc": "..." } ] }
+```
+
+### `GET /api/ar/search?q=فيلم&kinds=movie,series`
+بحث موحّد في كل المصادر بالتوازي (كل مصدر بمهلة 9 ثوانٍ، والنتائج تُدمج بلا تكرار بالعنوان).
+```json
+{ "ok": true, "q": "فيلم",
+  "groups": [ { "id": "cimawbas", "name": "CimaWbas", "count": 3, "ms": 820 } ],
+  "items": [ { "id": "ar:cimawbas:abc123", "source": "cimawbas", "sourceName": "CimaWbas",
+               "title": "...", "type": "فيلم", "playable": true } ] }
+```
+أقل من حرفين → 400.
+
+### `GET /api/ar/cats?src=shooflive&kind=movie`
+```json
+{ "ok": true, "source": "shooflive", "kind": "movie", "cats": [ { "slug": "12", "label": "أكشن" } ] }
+```
+الفشل لا يعطّل الصفحة: يعود `ok:false` مع `error` وقائمة فارغة.
+
+### `GET /api/ar/list?src=cimawbas&kind=movie&cat=&page=1&q=`
+```json
+{ "ok": true, "source": "cimawbas", "name": "CimaWbas", "kind": "movie", "page": 1, "maxPage": 12,
+  "items": [ { "id": "ar:cimawbas:abc123", "title": "فيلم", "poster": "/api/ar/img?u=...",
+               "type": "فيلم", "kind": "movie", "playable": true } ] }
+```
+
+### `GET /api/ar/resolve?id=ar:cimawbas:abc123&kind=movie`
+```json
+{ "ok": true, "source": "cimawbas",
+  "sources": [ { "url": "https://.../index.m3u8", "label": "HLS", "type": "hls",
+                 "playUrl": "/api/ar/proxy?url=...&ref=..." } ] }
+```
+`type` = `hls|mp4|iframe`. للإطارات يُعاد الرابط الأصلي كما هو، وللباقي `playUrl` عبر البروكسي (يحل CORS وReferer).
+
+### `GET /api/ar/proxy?url=&ref=`
+يمرّر `Range` كما هو، ويعيد كتابة ملفات `m3u8` (بما فيها `URI="..."` في `#EXT-X-KEY` و`#EXT-X-MAP`) لتوجيه كل المقاطع عبر نفس المسار. يرفض العناوين الداخلية (SSRF).
+
+### `GET /api/ar/img?u=`
+بروكسي البوسترات — `image/*` فقط، ورفض العناوين الداخلية.
+
+### `GET /api/ar/health`
+```json
+{ "ok": true, "sources": { "cimawbas": { "name": "CimaWbas", "ok": true, "ms": 320 } } }
+```
