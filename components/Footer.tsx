@@ -2,7 +2,7 @@ import Link from "next/link";
 import { CinemaLogo } from "./CinemaLogo";
 import { Copyright } from "./Copyright";
 import { TelegramIcon } from "./TelegramIcon";
-import { Instagram } from "lucide-react";
+import { Camera } from "lucide-react";
 import { footerExplore, TELEGRAM_URL, TELEGRAM_USERNAME, INSTAGRAM_URL, INSTAGRAM_USERNAME } from "./navigation";
 
 export function Footer() {
@@ -44,7 +44,7 @@ export function Footer() {
           <div className="sm:justify-self-end"><Copyright /></div>
           <div className="flex flex-wrap items-center justify-center gap-4">
             <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" aria-label={`Instagram ${INSTAGRAM_USERNAME}`} className="inline-flex items-center gap-2 text-xs text-fg-muted transition-colors hover:text-white" dir="ltr">
-              <Instagram className="h-4 w-4" aria-hidden="true" /> <span>{INSTAGRAM_USERNAME}</span>
+              <Camera className="h-4 w-4" aria-hidden="true" /> <span>{INSTAGRAM_USERNAME}</span>
             </a>
             <a href={TELEGRAM_URL} target="_blank" rel="noopener noreferrer" aria-label={`Telegram ${TELEGRAM_USERNAME}`} className="inline-flex items-center gap-2 text-xs text-fg-muted transition-colors hover:text-white" dir="ltr">
               <TelegramIcon className="h-4 w-4" /> <span>{TELEGRAM_USERNAME}</span>
