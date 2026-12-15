@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-labelledby="ct-title">
+  <title id="ct-title">Sawad Movies</title>
+  <defs>
+    <linearGradient id="fFlame" x1="4" y1="2" x2="44" y2="46" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ff4f6e"/>
+      <stop offset=".5" stop-color="#e50914"/>
+      <stop offset="1" stop-color="#ff8a3d"/>
+    </linearGradient>
+  </defs>
+  <rect width="48" height="48" rx="12" fill="#08080b"/>
+  <rect x="1.2" y="1.2" width="45.6" height="45.6" rx="11" fill="none" stroke="url(#fFlame)" stroke-opacity=".7" stroke-width="1.6"/>
+  <path d="M22.1 17.2a9.4 9.4 0 1 0 .2 13.6" fill="none" stroke="url(#fFlame)" stroke-width="6.2" stroke-linecap="round"/>
+  <path d="M25.2 17.6h15.2" fill="none" stroke="#fff" stroke-width="5.4" stroke-linecap="round"/>
+  <path d="M33 17.6v17.6" fill="none" stroke="#fff" stroke-width="5.4" stroke-linecap="round"/>
+</svg>
